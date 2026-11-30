@@ -358,7 +358,7 @@ class SensitiveLogFilter(logging.Filter):
 
 for _handler in logging.getLogger().handlers:
     _handler.addFilter(SensitiveLogFilter())
-logging.info("AutoLogger %s starting", APP_VERSION)
+logging.info("AetherClient %s starting", APP_VERSION)
 
 # pyautogui >= 0.9.41 raises an exception when an image is not found instead of returning None
 _NeverRaised = type("_NeverRaised", (Exception,), {})
@@ -380,7 +380,7 @@ def asset_path(relative_path):
 # ======================================================================================
 STRINGS = {
     "en": {
-        "app_title": "AutoLogger",
+        "app_title": "AetherClient",
         "app_tagline": "Log in to your Riot accounts and start your game in one click",
         "pill_encrypted": "Encrypted",
         "pill_windows": "Windows protection",
@@ -450,7 +450,7 @@ STRINGS = {
         "login_cancelled": "Login cancelled.",
         "focus_lost": "The Riot Client lost the focus, so nothing more was typed or clicked. Click it in the taskbar and try again.",
         "choose_title": "Protect your accounts",
-        "choose_text": "Choose how AutoLogger keeps your accounts safe. You can change this later in Settings.",
+        "choose_text": "Choose how AetherClient keeps your accounts safe. You can change this later in Settings.",
         "choose_password_title": "Master password",
         "choose_password_desc": "You type it every time you open the app. The most secure option. It cannot be recovered if you forget it.",
         "choose_password_btn": "Use a master password",
@@ -573,7 +573,7 @@ STRINGS = {
         "tracker_defeat": "Defeat",
     },
     "es": {
-        "app_title": "AutoLogger",
+        "app_title": "AetherClient",
         "app_tagline": "Inicia sesi\u00F3n en tus cuentas de Riot y abre tu juego con un clic",
         "pill_encrypted": "Cifrado",
         "pill_windows": "Protecci\u00F3n de Windows",
@@ -643,7 +643,7 @@ STRINGS = {
         "login_cancelled": "Inicio de sesi\u00F3n cancelado.",
         "focus_lost": "El Riot Client perdi\u00F3 el foco, as\u00ED que no se escribi\u00F3 ni se hizo clic en nada m\u00E1s. Haz clic en \u00E9l en la barra de tareas e int\u00E9ntalo de nuevo.",
         "choose_title": "Protege tus cuentas",
-        "choose_text": "Elige c\u00F3mo guarda AutoLogger tus cuentas. Podr\u00E1s cambiarlo despu\u00E9s en Ajustes.",
+        "choose_text": "Elige c\u00F3mo guarda AetherClient tus cuentas. Podr\u00E1s cambiarlo despu\u00E9s en Ajustes.",
         "choose_password_title": "Contrase\u00F1a maestra",
         "choose_password_desc": "La escribes cada vez que abres la app. Es la opci\u00F3n m\u00E1s segura. No se puede recuperar si la olvidas.",
         "choose_password_btn": "Usar contrase\u00F1a maestra",
@@ -2088,7 +2088,7 @@ def run_diagnostics():
             return path
 
     add("=" * 60)
-    add(f"AutoLogger {APP_VERSION} diagnostics, {time.strftime('%Y-%m-%d %H:%M:%S')}")
+    add(f"AetherClient {APP_VERSION} diagnostics, {time.strftime('%Y-%m-%d %H:%M:%S')}")
     add(f"System: {platform.platform()} | Python {platform.python_version()} | screen {tuple(pyautogui.size())}")
     add(f"Settings: language={settings['language']} input_method={settings['input_method']} "
         f"template_set={settings['template_set']!r} auto_open_client={settings['auto_open_client']}")
@@ -2547,7 +2547,7 @@ def open_riot_client():
 # ======================================================================================
 #  Mobile companion
 #  Starts a tiny FastAPI server (see the ``mobile/`` folder) that talks to a PWA on your
-#  phone. The server runs in a daemon thread, so stopping AutoLogger stops the server too.
+#  phone. The server runs in a daemon thread, so stopping AetherClient stops the server too.
 # ======================================================================================
 mobile_state = {"handle": None, "import_error": None}
 

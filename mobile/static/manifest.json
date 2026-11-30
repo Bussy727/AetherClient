@@ -1,7 +1,7 @@
 {
-  "name": "Bussy Scripts Companion",
-  "short_name": "Bussy Scripts",
-  "description": "Mando a distancia para AutoLogger (League Client) sobre tu wifi.",
+  "name": "AetherClient Companion",
+  "short_name": "AetherClient",
+  "description": "Mando a distancia para AetherClient (League Client) sobre tu wifi.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",

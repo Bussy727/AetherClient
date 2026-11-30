@@ -7,7 +7,7 @@ Public surface:
   WS   /ws             — live stream of events, and action commands from the phone
   GET  /                — the PWA itself (served from mobile/static/)
 
-The server is started by `start_server()` on a background thread from AutoLogger. That function
+The server is started by `start_server()` on a background thread from AetherClient. That function
 returns a handle with ``pin``, ``url``, ``qr_png_bytes`` and ``stop()`` so the desktop UI can show
 the pairing code.
 
@@ -114,7 +114,7 @@ class ServerHandle:
         asyncio.set_event_loop(self._loop)
         # ws="wsproto" uses the current supported WebSocket backend; the "websockets" one is
         # deprecated in modern uvicorn and causes spurious 403s with some client versions.
-        # log_config=None keeps the main AutoLogger's log handler alive — uvicorn's default log
+        # log_config=None keeps the main AetherClient's log handler alive — uvicorn's default log
         # dict reconfigures the root logger and would otherwise detach our file handler.
         config = uvicorn.Config(app, host="0.0.0.0", port=self.port, log_level="warning",
                                 loop="asyncio", ws="wsproto", log_config=None)
@@ -149,7 +149,7 @@ def build_app(handle: ServerHandle):
 
     static_dir = os.path.join(os.path.dirname(__file__), "static")
 
-    app = FastAPI(title="Bussy Scripts Companion", version=APP_VERSION)
+    app = FastAPI(title="AetherClient Companion", version=APP_VERSION)
     clients: set = set()   # connected WebSockets
 
     # Coroutines on the same event loop don't preempt each other between awaits of regular code,

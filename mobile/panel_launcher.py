@@ -1,6 +1,6 @@
 """
 Frameless desktop panel using pywebview (WebView2 on Windows).
-Launched as a subprocess by AutoLogger to show the champ-select overlay
+Launched as a subprocess by AetherClient to show the champ-select overlay
 without the Windows title bar — same look as Itero / Blitz.
 
 Usage:  python panel_launcher.py <url>
@@ -14,7 +14,7 @@ import webview
 
 
 def _resolve_icon() -> str | None:
-    """Find the AutoLogger icon (.ico preferred, .png fallback) relative to the repo root."""
+    """Find the AetherClient icon (.ico preferred, .png fallback) relative to the repo root."""
     # panel_launcher.py lives in mobile/; the icon is in assets/ at the repo root.
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for name in ("youricon.ico", "youricon.png"):
@@ -65,7 +65,7 @@ def main():
     _set_taskbar_icon()
 
     window = webview.create_window(
-        "Bussy Scripts",
+        "AetherClient",
         url=url,
         width=1280,
         height=720,

@@ -1,7 +1,7 @@
 // =====================================================
-//  Bussy Scripts companion — mobile PWA
+//  AetherClient companion — mobile PWA
 //  - Hash routing (pair / status / settings)
-//  - WebSocket to the local server inside AutoLogger
+//  - WebSocket to the local server inside AetherClient
 //  - Build / rune-page import into the League client (no queue, ready-check, pick or ban control)
 // =====================================================
 
@@ -272,7 +272,7 @@
       "match-found": { tag: "¡ACCIÓN!", title: "PARTIDA ENCONTRADA", sub: "Acepta antes de que se acabe el tiempo." },
       "champ-select": { tag: "SELECCIÓN", title: "EN CHAMP SELECT", sub: "Mira abajo quién actúa ahora." },
       "in-game": { tag: "PARTIDA", title: "EN JUEGO", sub: "Nada que hacer desde aquí ahora mismo." },
-      "no-client": { tag: "SIN CLIENTE", title: "SIN LEAGUE", sub: "AutoLogger no detecta el League Client en el PC." }
+      "no-client": { tag: "SIN CLIENTE", title: "SIN LEAGUE", sub: "AetherClient no detecta el League Client en el PC." }
     };
     const p = pts[phase] || pts.idle;
     document.getElementById("phase-label").textContent = p.tag;
@@ -282,7 +282,7 @@
     // Update titlebar status (desktop only)
     const tbStatus = document.getElementById("titlebar-status");
     if (tbStatus) {
-      const acctName = (remoteState.account && remoteState.account.name) || "AutoLogger";
+      const acctName = (remoteState.account && remoteState.account.name) || "AetherClient";
       tbStatus.textContent = phase === "idle" ? acctName : acctName + " · " + p.tag;
     }
 
@@ -861,7 +861,7 @@
         <span class="titlebar-name">BUSSY SCRIPTS</span>
       </div>
       <span class="titlebar-sep">|</span>
-      <span class="titlebar-status" id="titlebar-status">AutoLogger</span>
+      <span class="titlebar-status" id="titlebar-status">AetherClient</span>
       <div class="titlebar-spacer"></div>
       <div class="titlebar-controls">
         <button class="titlebar-btn minimize" title="Minimizar">
