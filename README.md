@@ -23,7 +23,6 @@ AetherClient is a Windows desktop application written in Python (UI built with [
 - **Encrypted account vault** – save multiple Riot accounts protected by a master password (or Windows data protection) and launch League of Legends or VALORANT after an assisted login.
 - **Patch-based tier list** – builds, runes and matchups bundled with each release (`champion_builds.json`).
 - **System tray and autostart** – optional; closing the window keeps AetherClient in the tray.
-- **Optional mobile companion (off by default)** – a small local web server lets your phone import a build or rune page. Pair it by scanning a QR code (same Wi-Fi network; allow the Windows Firewall prompt on first launch).
 - **Advanced settings (optional)** – *Settings → Tracker (Riot API) → Advanced* lets you point the Tracker to your own proxy or use a local API key. The card shows *Official server active* or *Custom configuration*, with a *Restore official* button.
 
 ## Getting started
