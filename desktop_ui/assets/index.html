@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ddragon.leagueoflegends.com; font-src 'self'; connect-src 'self'">
+<title>AetherClient</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="splash" class="splash" role="status" aria-label="Iniciando AetherClient" title="Clic para omitir">
+  <div class="sp-center">
+    <div class="sp-emblem" aria-hidden="true">
+      <div class="sp-halo"></div>
+      <svg class="sp-ring" viewBox="0 0 200 200">
+        <path class="sp-seg" style="--k:0" pathLength="100" d="M176.25 110.72A77 77 0 0 1 147.41 160.68"/>
+        <path class="sp-seg" style="--k:1" pathLength="100" d="M128.84 171.39A77 77 0 0 1 71.16 171.39"/>
+        <path class="sp-seg" style="--k:2" pathLength="100" d="M52.59 160.68A77 77 0 0 1 23.75 110.72"/>
+        <path class="sp-seg" style="--k:3" pathLength="100" d="M23.75 89.28A77 77 0 0 1 52.59 39.32"/>
+        <path class="sp-seg" style="--k:4" pathLength="100" d="M71.16 28.61A77 77 0 0 1 128.84 28.61"/>
+        <path class="sp-seg" style="--k:5" pathLength="100" d="M147.41 39.32A77 77 0 0 1 176.25 89.28"/>
+      </svg>
+      <svg class="sp-core" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="sp-g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#a855f7"/>
+          </linearGradient>
+        </defs>
+        <path class="sp-hex" pathLength="100" d="M100 165L43.71 132.5V67.5L100 35L156.29 67.5V132.5Z"/>
+        <path class="sp-hex2" pathLength="100" d="M100 149L57.56 124.5V75.5L100 51L142.44 75.5V124.5Z"/>
+        <path class="sp-a" pathLength="100" d="M73 132L100 70L127 132"/>
+        <path class="sp-bar" pathLength="100" d="M84.3 106H115.7"/>
+      </svg>
+    </div>
+    <div class="sp-title" aria-label="AETHER CLIENT"><span class="sp-l" style="--i:-6;--n:0">A</span><span class="sp-l" style="--i:-5;--n:1">E</span><span class="sp-l" style="--i:-4;--n:2">T</span><span class="sp-l" style="--i:-3;--n:3">H</span><span class="sp-l" style="--i:-2;--n:4">E</span><span class="sp-l" style="--i:-1;--n:5">R</span><span class="sp-l sp-gap" style="--i:0;--n:6">&nbsp;</span><span class="sp-l" style="--i:1;--n:7">C</span><span class="sp-l" style="--i:2;--n:8">L</span><span class="sp-l" style="--i:3;--n:9">I</span><span class="sp-l" style="--i:4;--n:10">E</span><span class="sp-l" style="--i:5;--n:11">N</span><span class="sp-l" style="--i:6;--n:12">T</span></div>
+    <div class="sp-sub" id="sp-sub">v1.0 // CORE SYSTEM</div>
+    <div class="sp-prog">
+      <div class="sp-track"><div class="sp-fill" id="sp-fill"></div></div>
+      <div class="sp-label mono" id="sp-label">&nbsp;</div>
+    </div>
+  </div>
+  <div class="sp-skip mono">Clic para omitir</div>
+</div>
+<div id="app">
+  <header class="titlebar">
+    <div class="brand"><span class="mark"></span><span>Aether<b>Client</b></span></div>
+    <div class="chips" id="chips">
+      <span class="chip" id="chip-riot"><i></i><span>RIOT</span></span>
+      <span class="chip" id="chip-lol"><i></i><span>LOL</span></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="tb-actions">
+      <button class="tb-btn" id="tb-client" title="Abrir o traer al frente el Riot Client"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26A4 4 0 0 0 17.32 5z"/></svg><span>Abrir Cliente</span></button>
+      <button class="tb-btn" id="tb-discord" title="Abrir el Discord en el navegador"><svg class="glyph" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span>Discord</span></button>
+      <button class="tb-btn" id="tb-bug" title="Reportar un bug (abre el formulario en el navegador)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg><span>Reportar Bug</span></button>
+      <span class="sep"></span>
+    </div>
+    <button class="win-btn" id="win-min" title="Minimizar" aria-label="Minimizar">&#8211;</button>
+    <button class="win-btn close" id="win-close" title="Cerrar" aria-label="Cerrar">&#10005;</button>
+  </header>
+
+  <div class="body">
+    <nav class="sidebar" id="nav">
+      <button class="nav active" data-view="accounts"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/></svg>Cuentas</button>
+      <button class="nav" data-view="tracker"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-7m4 7H3"/></svg>Tracker</button>
+      <button class="nav" data-view="tierlist"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg>Tier List</button>
+      <button class="nav" data-view="settings"><svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+      <div class="side-foot">
+        <button class="btn sm ghost" id="open-cs">Panel Champ Select</button>
+        <div class="ver" id="ver"></div>
+      </div>
+    </nav>
+
+    <main class="main">
+      <div class="views">
+        <section class="view" id="view-accounts"></section>
+        <section class="view hidden" id="view-tracker"></section>
+        <section class="view hidden" id="view-tierlist"></section>
+        <section class="view hidden" id="view-settings"></section>
+      </div>
+      <div class="dock" id="dock">
+        <span class="spin hidden" id="dock-spin"></span>
+        <span class="txt" id="dock-txt">Listo.</span>
+        <button class="btn sm danger hidden" id="dock-cancel">Cancelar inicio</button>
+      </div>
+    </main>
+  </div>
+</div>
+<div id="overlay-root"></div>
+<script src="./common.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

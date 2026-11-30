@@ -1,0 +1,16 @@
+# Cloudflare Workers config for the AetherClient Riot proxy.
+# Deploy:   npx wrangler secret put RIOT_API_KEY      (paste the key when asked: it is stored by Cloudflare, not in this repo)
+#           npx wrangler deploy
+name = "aetherclient-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# [vars]
+# ALLOWED_ORIGIN = "https://tu-usuario.github.io"   # only if a browser page must call the proxy
+
+# Optional per-IP limit (Workers Rate Limiting). Uncomment to enable:
+# [[unsafe.bindings]]
+# name = "RATE_LIMITER"
+# type = "ratelimit"
+# namespace_id = "1001"
+# simple = { limit = 60, period = 60 }

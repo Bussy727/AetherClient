@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0716">
+  <title>Bussy Scripts · AutoLogger</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<!-- ============ PAIR VIEW ============ -->
+<section class="view" data-view="pair">
+  <div class="splash-border">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <header class="pair-header">
+      <div class="brand">
+        <span class="brand-mark">▮</span>
+        <span class="brand-text">BUSSY SCRIPTS</span>
+      </div>
+      <p class="brand-sub">AUTOLOGGER · COMPANION</p>
+    </header>
+
+    <div class="pair-body">
+      <h1 class="screen-title">VINCULAR<br>DISPOSITIVO</h1>
+      <p class="screen-desc">
+        En tu PC abre AutoLogger, ve a <b>Ajustes → App móvil</b> y escanea el código QR con la cámara. O introduce el PIN manualmente.
+      </p>
+
+      <div class="pin-wrapper">
+        <label class="input-label">CÓDIGO DE 6 DÍGITOS</label>
+        <div class="pin-grid">
+          <input class="pin-digit" type="tel" inputmode="numeric" maxlength="1" data-i="0">
+          <input class="pin-digit" type="tel" inputmode="numeric" maxlength="1" data-i="1">
+          <input class="pin-digit" type="tel" inputmode="numeric" maxlength="1" data-i="2">
+          <span class="pin-sep">·</span>
+          <input class="pin-digit" type="tel" inputmode="numeric" maxlength="1" data-i="3">
+          <input class="pin-digit" type="tel" inputmode="numeric" maxlength="1" data-i="4">
+          <input class="pin-digit" type="tel" inputmode="numeric" maxlength="1" data-i="5">
+        </div>
+      </div>
+
+      <div id="pair-host" class="host-input">
+        <label class="input-label">DIRECCIÓN DEL PC <span class="muted">(IP local)</span></label>
+        <input id="pair-host-input" class="text-input" type="text" inputmode="url" placeholder="192.168.1.42:8787" autocomplete="off">
+      </div>
+
+      <button id="pair-submit" class="btn-primary" disabled>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><polyline points="10 12 14 8 10 4"/></svg>
+        VINCULAR
+      </button>
+
+      <p id="pair-status" class="status-line"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAIN APP (STATUS + SETTINGS) ============ -->
+<section class="view" data-view="app">
+  <header class="app-header">
+    <div class="header-left">
+      <div class="account-chip">
+        <span class="chip-avatar" id="acct-avatar">—</span>
+        <div class="chip-text">
+          <div id="acct-name" class="chip-name">Sin cuenta</div>
+          <div id="acct-host" class="chip-sub">—</div>
+        </div>
+      </div>
+      <div id="conn-dot" class="conn-dot conn-off" title="Sin conexión"></div>
+    </div>
+  </header>
+  <div class="accent-strip"></div>
+
+  <!-- =========== STATUS PAGE =========== -->
+  <main class="page" data-page="status">
+    <section class="status-card" id="status-card" data-phase="idle">
+      <div class="phase-tag"><span class="dot"></span><span id="phase-label">FUERA DE COLA</span></div>
+      <h1 id="phase-title" class="status-title">LISTO</h1>
+      <p id="phase-sub" class="status-sub">El cliente no está en cola.</p>
+      <div class="timer-row">
+        <div class="timer-chip" id="phase-timer-chip" hidden>
+          <svg class="i-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+          <span id="phase-timer">--</span>
+        </div>
+      </div>
+      <div class="action-row" id="action-row"></div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">EN CHAMP SELECT</h2>
+      <div class="cs-list" id="cs-list">
+        <div class="cs-empty">Aún no hay información de selección.</div>
+      </div>
+    </section>
+
+    <section class="panel log-panel">
+      <h2 class="panel-title">ACTIVIDAD</h2>
+      <div class="event-list" id="event-list">
+        <div class="event muted-event"><span class="ev-time">--:--</span><span>Esperando datos del PC.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========== SETTINGS PAGE =========== -->
+  <main class="page" data-page="settings" hidden>
+    <section class="panel">
+      <h2 class="panel-title">VINCULACIÓN</h2>
+      <div class="kv-row">
+        <span class="kv-k">PC</span>
+        <span class="kv-v" id="set-host">—</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">Cuenta activa</span>
+        <span class="kv-v" id="set-account">—</span>
+      </div>
+      <button class="btn-danger" id="btn-unpair">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        DESVINCULAR
+      </button>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">NOTIFICACIONES</h2>
+      <label class="toggle-row">
+        <span>Vibrar al saltar partida</span>
+        <input type="checkbox" id="n-queue" checked>
+        <span class="toggle-track"></span>
+      </label>
+    </section>
+
+    <section class="panel about-panel">
+      <div class="about">
+        <div class="brand small">
+          <span class="brand-mark">▮</span>
+          <span class="brand-text">BUSSY SCRIPTS</span>
+        </div>
+        <div class="about-sub">AUTOLOGGER · COMPANION</div>
+        <div class="about-ver" id="about-ver">v0.1</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========== BOTTOM TABS =========== -->
+  <nav class="tabs">
+    <button class="tab active" data-page="status">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span>ESTADO</span>
+    </button>
+    <button class="tab" data-page="settings">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>AJUSTES</span>
+    </button>
+  </nav>
+</section>
+
+<script src="/app.js"></script>
+</body>
+</html>

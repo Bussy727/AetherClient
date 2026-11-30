@@ -1,0 +1,46 @@
+# ───────── Secretos y entorno (NUNCA subir) ─────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.dev.vars
+.wrangler/
+node_modules/
+
+# ───────── Datos locales del usuario (en ejecución viven en %APPDATA%\AetherClient) ─────────
+accounts.enc
+accounts.json
+riot_api_config.json
+mobile_tokens.json
+settings.json
+games.json
+tracker_cache.json
+.migrated_v1
+*.log
+autologger_report.txt
+autologger_screenshot_*.png
+assets/cache/
+assets/templates/captured/
+
+# ───────── Copias de seguridad locales ─────────
+_backup_*/
+*.bak
+*.tmp
+*.part
+
+# ───────── Compilación / empaquetado ─────────
+dist/
+build/
+*.spec
+*.egg-info/
+
+# ───────── Python / editores / SO ─────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

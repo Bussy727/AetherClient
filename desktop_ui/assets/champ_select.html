@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ddragon.leagueoflegends.com; font-src 'self'; connect-src 'self'">
+<title>AetherClient · Champ Select</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <div class="brand"><span class="mark"></span><span>Champ <b>Select</b></span></div>
+    <div class="spacer"></div>
+    <button class="win-btn" id="win-min" title="Minimizar" aria-label="Minimizar">&#8211;</button>
+    <button class="win-btn close" id="win-close" title="Cerrar" aria-label="Cerrar">&#10005;</button>
+  </header>
+  <div class="cs-wrap" id="cs"></div>
+</div>
+<script src="./common.js"></script>
+<script src="./champ_select.js"></script>
+</body>
+</html>

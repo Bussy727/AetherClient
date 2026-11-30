@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AetherClient — gestor local de sesiones, builds y tracker para League of Legends</title>
+<meta name="description" content="AetherClient: gestión local y cifrada de sesiones de Riot, importación de builds, runas y hechizos en Champ Select, Tier List por parche y Tracker de invocadores. Sin overlay, sin automatizar la partida.">
+<meta name="theme-color" content="#0b0a10">
+<meta property="og:title" content="AetherClient">
+<meta property="og:description" content="Sesiones locales cifradas, builds/runas/hechizos en Champ Select, Tier List y Tracker.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0a10'/%3E%3Cpath d='M16 5 6 26h5l5-11 5 11h5z' fill='%238b5cf6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0a10; --panel:#13111c; --panel-2:#181525; --border:#262138; --border-2:#34304d;
+  --accent:#8b5cf6; --accent-2:#a855f7; --soft:rgba(139,92,246,.14);
+  --text:#ece9f7; --muted:#9a94b5; --dim:#5f5a78; --good:#8ee06b;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.bg-glow{position:absolute;inset:0 0 auto 0;height:620px;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 70% at 50% 0%,rgba(139,92,246,.28),transparent 70%),
+             radial-gradient(35% 45% at 85% 20%,rgba(168,85,247,.14),transparent 70%)}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;color:var(--text)}
+.brand:hover{text-decoration:none}
+.brand svg{width:26px;height:26px}
+nav.links{display:flex;gap:22px;font-size:14px}
+nav.links a{color:var(--muted)}
+nav.links a:hover{color:var(--text);text-decoration:none}
+.hero{padding:70px 0 54px;text-align:center}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent-2)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.08;margin:16px 0 18px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,#a78bfa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:640px;margin:0 auto;color:var(--muted);font-size:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:10px;border:1px solid var(--border-2);
+  background:var(--panel);color:var(--text);font-weight:600;font-size:15px;cursor:pointer}
+.btn:hover{text-decoration:none;border-color:var(--accent)}
+.btn.primary{background:linear-gradient(180deg,var(--accent),#7440e0);border-color:transparent;box-shadow:0 8px 30px rgba(139,92,246,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.note{margin-top:14px;color:var(--dim);font-size:13px}
+
+/* mock de la app (solo CSS) */
+.mock{margin:52px auto 0;max-width:860px;border:1px solid var(--border);border-radius:14px;background:var(--panel);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(139,92,246,.08);overflow:hidden;text-align:left}
+.mock .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0f0d16;border-bottom:1px solid var(--border)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--border-2)}
+.mock .bar b{margin-left:8px;font:600 12px var(--mono);color:var(--muted);letter-spacing:.06em}
+.mock .body{display:grid;grid-template-columns:150px 1fr;min-height:250px}
+.mock .side{padding:14px 10px;border-right:1px solid var(--border);display:grid;gap:6px;align-content:start;font-size:13px;color:var(--muted)}
+.mock .side span{padding:8px 10px;border-radius:7px}
+.mock .side .on{background:var(--soft);color:var(--text)}
+.mock .main{padding:18px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.mock .tile{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.mock .tile small{display:block;font:600 10px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.mock .tile strong{display:block;margin-top:6px;font-size:18px}
+.mock .tile .bar2{height:6px;border-radius:6px;background:var(--border);margin-top:10px;overflow:hidden}
+.mock .tile .bar2 i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.mock .wide{grid-column:1/-1}
+.mock .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font:600 11px var(--mono);padding:4px 9px;border-radius:999px;background:var(--soft);color:#c4b5fd;border:1px solid rgba(139,92,246,.25)}
+
+section{padding:64px 0}
+h2{font-size:clamp(26px,4vw,36px);margin:10px 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:34px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--border-2);transform:translateY(-2px)}
+.card .ico{width:40px;height:40px;border-radius:10px;background:var(--soft);display:grid;place-items:center;margin-bottom:14px}
+.card .ico svg{width:20px;height:20px;fill:none;stroke:var(--accent-2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+ul.ticks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+ul.ticks li{position:relative;padding-left:28px;color:var(--muted)}
+ul.ticks li b{color:var(--text)}
+ul.ticks li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;
+  background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a78bfa' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px}
+.panel h3{margin:0 0 6px}
+.panel p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.steps{counter-reset:s;display:grid;gap:14px;margin:26px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;color:var(--muted)}
+.steps li b{color:var(--text)}
+.steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:8px;background:var(--soft);color:#c4b5fd;
+  display:grid;place-items:center;font:700 13px var(--mono)}
+.band{border:1px solid var(--border);border-radius:16px;padding:34px;text-align:center;
+  background:linear-gradient(180deg,rgba(139,92,246,.10),rgba(139,92,246,.02))}
+footer{border-top:1px solid var(--border);padding:34px 0 46px;color:var(--dim);font-size:13px;margin-top:30px}
+footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between;align-items:center;margin-bottom:18px}
+footer .row a{color:var(--muted)}
+.legal{max-width:880px;line-height:1.6}
+@media (max-width:760px){
+  nav.links{display:none}
+  .split{grid-template-columns:1fr}
+  .mock .body{grid-template-columns:1fr}
+  .mock .side{display:none}
+  .mock .main{grid-template-columns:1fr}
+  .hero{padding-top:44px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#" aria-label="AetherClient">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13111c" stroke="#34304d"/><path d="M16 6 7 26h4.6l4.4-10 4.4 10H25z" fill="#8b5cf6"/></svg>
+      AetherClient
+    </a>
+    <nav class="links" aria-label="Secciones">
+      <a href="#funciones">Funciones</a>
+      <a href="#privacidad">Privacidad</a>
+      <a href="#empezar">Empezar</a>
+      <a data-discord href="https://discord.gg/cDp6xd2vuY" target="_blank" rel="noopener">Discord</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="titulo">
+      <div class="eyebrow">Para Windows · Gratis y de código abierto</div>
+      <h1 id="titulo">Tus cuentas, tus builds<br>y tu tracker, <span>en un solo sitio</span>.</h1>
+      <p class="lead">AetherClient guarda tus sesiones de Riot cifradas en tu PC, importa builds, runas y hechizos en Champ Select con un clic, y te da una Tier List por parche y un Tracker de invocadores.</p>
+      <div class="cta">
+        <a class="btn primary" data-releases href="https://github.com/" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg>
+          Descargar para Windows
+        </a>
+        <a class="btn" data-discord href="https://discord.gg/cDp6xd2vuY" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+          Unirme al Discord
+        </a>
+      </div>
+      <div class="note">Descarga desde GitHub Releases · Windows 10/11 · Sin instalador, sin cuentas, sin telemetría</div>
+
+      <div class="mock" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><b>AETHERCLIENT</b></div>
+        <div class="body">
+          <div class="side"><span>Cuentas</span><span>Tracker</span><span class="on">Tier List</span><span>Ajustes</span></div>
+          <div class="main">
+            <div class="tile"><small>Champ Select</small><strong>Build lista para importar</strong>
+              <div class="chips"><span class="chip">Runas</span><span class="chip">Hechizos</span><span class="chip">Objetos</span></div></div>
+            <div class="tile"><small>Tier List · Meta · Parche actual</small><strong>Top por línea</strong>
+              <div class="bar2"><i></i></div></div>
+            <div class="tile wide"><small>Tracker</small><strong>Rango · Historial · Evolución de LP</strong>
+              <div class="bar2"><i style="width:78%"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="funciones" aria-labelledby="f-t">
+      <div class="eyebrow">Funciones</div>
+      <h2 id="f-t">Todo lo que necesitas antes de entrar a la partida</h2>
+      <p class="sub">Cuatro herramientas pensadas para ahorrarte clics y mantener tus datos donde deben estar: en tu equipo.</p>
+      <div class="grid">
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <h3>Gestión local de sesiones</h3>
+          <p>Guarda tantas cuentas como quieras, cifradas con la protección de Windows o con una contraseña maestra. Nada sale de tu equipo.</p>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4 3.4 7 8 8 4.6-1 8-4 8-8V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Builds, runas y hechizos</h3>
+          <p>En Champ Select importa la build completa con un clic: página de runas, hechizos de invocador (con tu tecla de Destello D/F) y set de objetos.</p>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg></div>
+          <h3>Tier List por parche</h3>
+          <p>Campeones por línea con tasa de victoria y selección. Los datos se actualizan solos cuando sale un parche nuevo.</p>
+        </article>
+        <article class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-7m4 7H3"/></svg></div>
+          <h3>Tracker de invocadores</h3>
+          <p>Rango, historial de partidas, maestrías y evolución de LP de cualquier invocador, con caché local para consultar menos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="privacidad" aria-labelledby="p-t">
+      <div class="split">
+        <div>
+          <div class="eyebrow">Privacidad y cumplimiento</div>
+          <h2 id="p-t">Hecho para respetar tus datos y las reglas de Riot</h2>
+          <p class="sub">AetherClient te ayuda a prepararte, no juega por ti.</p>
+          <ul class="ticks">
+            <li><b>Todo es local.</b> Cuentas, ajustes y caché viven en tu carpeta de usuario de Windows.</li>
+            <li><b>Sin claves de Riot en el programa.</b> El Tracker consulta un proxy; la API Key nunca viaja dentro del ejecutable.</li>
+            <li><b>Sin overlay dentro de la partida.</b> No dibuja nada sobre el juego.</li>
+            <li><b>Sin automatizar la selección.</b> No acepta partidas ni elige o banea campeones por ti.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Tracker con proxy propio</h3>
+          <p>Para no incluir ninguna clave en la aplicación, el Tracker puede apuntar a un proxy (por ejemplo un Cloudflare Worker) que guarda la clave en el servidor, cachea las respuestas y solo permite las rutas necesarias.</p>
+          <p>Si prefieres, en Ajustes puedes introducir tu propia API Key local como opción avanzada.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="empezar" aria-labelledby="e-t">
+      <div class="band">
+        <div class="eyebrow">Empezar</div>
+        <h2 id="e-t">Listo en menos de un minuto</h2>
+        <ol class="steps" style="max-width:520px;margin:22px auto 0;text-align:left">
+          <li><span><b>Descarga</b> el último <code>AetherClient.exe</code> desde GitHub Releases.</span></li>
+          <li><span><b>Ábrelo</b> y crea tu protección (Windows o contraseña maestra).</span></li>
+          <li><span><b>Añade tus cuentas</b> y entra a Champ Select: la build te espera.</span></li>
+        </ol>
+        <div class="cta">
+          <a class="btn primary" data-releases href="https://github.com/" rel="noopener">Descargar la última versión</a>
+          <a class="btn" data-discord href="https://discord.gg/cDp6xd2vuY" target="_blank" rel="noopener">Pedir ayuda en Discord</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <span class="brand" style="font-size:14px">AetherClient</span>
+      <span>
+        <a data-repo href="https://github.com/" rel="noopener">Código en GitHub</a> ·
+        <a data-releases href="https://github.com/" rel="noopener">Descargas</a> ·
+        <a data-discord href="https://discord.gg/cDp6xd2vuY" target="_blank" rel="noopener">Discord</a>
+      </span>
+    </div>
+    <p class="legal">AetherClient isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+  </div>
+</footer>
+
+<script>
+/* Si la página se sirve desde GitHub Pages (usuario.github.io/repo/), los enlaces apuntan solos al repo y a sus Releases. */
+(function () {
+  var m = location.hostname.match(/^([^.]+)\.github\.io$/i), repo = location.pathname.split("/")[1];
+  if (!m || !repo) return;
+  var base = "https://github.com/" + m[1] + "/" + repo;
+  document.querySelectorAll("[data-releases]").forEach(function (a) { a.href = base + "/releases/latest"; });
+  document.querySelectorAll("[data-repo]").forEach(function (a) { a.href = base; });
+})();
+</script>
+</body>
+</html>
