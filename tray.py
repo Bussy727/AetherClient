@@ -1,7 +1,7 @@
 """
 tray.py - icono en la bandeja de Windows (pystray) para AetherClient.
 
-Menu: Abrir AetherClient · Buscar nuevo parche · Salir completamente. Doble clic sobre el icono = restaurar.
+Menu: Abrir AetherClient · Salir completamente. Doble clic sobre el icono = restaurar.
 Si pystray no esta instalado (o no es Windows) available() devuelve False y la app se comporta como siempre
 (la X cierra de verdad): nunca se oculta una ventana que el usuario no podria recuperar.
 """
@@ -38,10 +38,10 @@ def _double_click_seconds() -> float:
 
 
 class TrayIcon:
-    """on_open(): restaurar ventana · on_check_patch(): buscar parche · on_quit(): salir de verdad."""
+    """on_open(): restaurar ventana · on_quit(): salir de verdad."""
 
-    def __init__(self, on_open, on_check_patch, on_quit):
-        self._on_open, self._on_check, self._on_quit = on_open, on_check_patch, on_quit
+    def __init__(self, on_open, on_quit):
+        self._on_open, self._on_quit = on_open, on_quit
         self._icon = None
         self._last_click = 0.0
 
@@ -72,7 +72,6 @@ class TrayIcon:
             image = Image.open(app_paths.icon_path())
             menu = pystray.Menu(
                 pystray.MenuItem("Abrir AetherClient", self._safe(self._on_open)),
-                pystray.MenuItem("Buscar nuevo parche", self._safe(self._on_check)),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("Salir completamente", self._safe(self._on_quit)),
                 # Elemento por defecto invisible: gestiona el doble clic sobre el icono

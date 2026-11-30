@@ -94,7 +94,7 @@
 
   /* Matchups reales (rival + WR del campeon contra el). Nunca se rellena con el campeon propio: si no hay datos
      validos se muestra el estado vacio. */
-  const EMPTY_MATCHUPS = 'Sin datos de matchups aún — actualiza builds';
+  const EMPTY_MATCHUPS = 'Sin datos de matchups para este campeón';
   function matchupList(title, entries, own, kind) {
     const valid = (Array.isArray(entries) ? entries : []).filter((m) => m && Number(m.id) > 0 && Number(m.id) !== Number(own) && Number.isFinite(Number(m.wr)));
     if (!valid.length) return null;

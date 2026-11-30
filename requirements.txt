@@ -7,8 +7,6 @@ opencv-python           # confidence= en pyautogui.locateOnScreen
 numpy
 cryptography
 httpx                   # mobile/riot_api.py y mobile/lcu.py
-requests                # scrape_builds.py (opcional en tracker_core: cae a urllib)
-beautifulsoup4          # scrape_builds.py
 pystray                 # icono de la bandeja del sistema (tray.py); sin el, la X cierra la app
 # Modulo movil (solo si activas enable_remote)
 fastapi

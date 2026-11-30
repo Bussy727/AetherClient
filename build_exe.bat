@@ -1,7 +1,7 @@
 @echo off
 REM AetherClient - empaquetado con PyInstaller (interfaz pywebview + bandeja del sistema).
 REM Genera dist\AetherClient.exe autocontenido:
-REM   * Codigo: paths.py, scrape_builds.py (auto-actualizacion), builds_updater.py, tray.py, autostart.py y mobile.* van
+REM   * Codigo: paths.py, tray.py, autostart.py y mobile.* van
 REM     DENTRO del ejecutable como modulos (hidden-import), sin scripts .bat ni subprocesos externos.
 REM   * Solo lectura (sys._MEIPASS): desktop_ui\assets, mobile\static, assets\ (sin assets\cache ni assets\templates\captured;
 REM     incluye aetherclient.ico) y champion_builds.json, que paths.ensure_user_data() copia a %APPDATA%\AetherClient en el
@@ -21,7 +21,7 @@ if errorlevel 1 (
 )
 
 REM 2) Comprobacion previa de dependencias de ejecucion (falla pronto y con un mensaje claro)
-python -c "import webview, pystray, requests, bs4, PIL, cryptography" 2>nul
+python -c "import webview, pystray, PIL, cryptography" 2>nul
 if errorlevel 1 (
   echo Faltan dependencias. Ejecuta:  pip install -r requirements.txt
   exit /b 1
@@ -45,9 +45,8 @@ pyinstaller --noconfirm --clean --noconsole --onefile --name AetherClient ^
   --collect-all webview ^
   --collect-submodules uvicorn ^
   --collect-submodules pystray ^
-  --hidden-import paths --hidden-import scrape_builds --hidden-import builds_updater ^
+  --hidden-import paths ^
   --hidden-import tray --hidden-import autostart --hidden-import pystray._win32 ^
-  --hidden-import requests --hidden-import bs4 ^
   --hidden-import desktop_ui.bridge --hidden-import tracker_core --hidden-import lcu_service --hidden-import ai_score ^
   --hidden-import mobile.lcu --hidden-import mobile.riot_api --hidden-import mobile.pairing ^
   --hidden-import mobile.panel_launcher --hidden-import mobile.server ^

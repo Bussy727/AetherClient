@@ -33,7 +33,6 @@ import urllib.request
 import webbrowser
 
 import autostart
-import builds_updater
 import paths as app_paths
 import tracker_core as TC
 import tray as tray_mod
@@ -60,7 +59,7 @@ _ROLE_ALIASES = {
     "SUPPORT": "SUPPORT", "SUP": "SUPPORT", "UTILITY": "SUPPORT", "SUPP": "SUPPORT", "DUO_SUPPORT": "SUPPORT",
 }
 _TL_MIN_GAMES = 60        # con "games" ESTIMADO (JSON sin ese campo): por debajo el dato es anecdotico -> D / Off-Meta
-_TL_MIN_GAMES_REAL = 200  # con "games" REAL (scrape_builds.py): minimo de partidas en el rol para entrar en S+..C
+_TL_MIN_GAMES_REAL = 200  # con "games" REAL (champion_builds.json): minimo de partidas en el rol para entrar en S+..C
 _TL_MIN_GAMES_SHARE = 0.05  # ...y minimo como fraccion de la media de partidas de la linea (solo roles viables)
 _TL_MIN_PRESENCE = 0.25   # percentil de PR dentro del rol por debajo del cual la presencia es marginal -> D / Off-Meta
 _TL_PRIOR_GAMES = 100     # peso del prior: cuanto menor la muestra, mas se encoge el WR hacia el 50 %
@@ -342,9 +341,6 @@ class DesktopAPI:
         self._login_watch = None
         self._quitting = False            # True = salida real (bandeja "Salir completamente", Borrar todo): la X ya no oculta
         self._tray = None                 # tray.TrayIcon (None si pystray no esta disponible)
-        self._updater = builds_updater.BuildsUpdater(
-            app_paths.user_path("champion_builds.json"),
-            on_reloaded=self._on_builds_reloaded, on_notice=self._on_updater_notice)
 
     # ---- ciclo de vida (lo usa desktop_ui/__init__.py; el prefijo "_" lo oculta a JS) ------------------
     def _attach(self, window):
@@ -353,14 +349,13 @@ class DesktopAPI:
         self._core.ui_hooks["show"] = self._show_main
         autostart.sync(bool(self._core.settings.get("start_with_windows", False)))
         if tray_mod.available():
-            self._tray = tray_mod.TrayIcon(self._restore_from_tray, self._check_patch_from_tray, self._quit)
+            self._tray = tray_mod.TrayIcon(self._restore_from_tray, self._quit)
             if not self._tray.start():
                 self._tray = None
         try:
             window.events.closing += self._on_closing         # X / Alt+F4: ocultar en la bandeja en lugar de cerrar
         except Exception:
             logger.debug("closing event not available", exc_info=True)
-        self._updater.start_startup_check()                   # 5 s despues de arrancar: parche nuevo -> actualiza en segundo plano
 
     # ---- bandeja del sistema ---------------------------------------------------------------------------------
     def _on_closing(self):
@@ -384,22 +379,6 @@ class DesktopAPI:
             apply_window_icon(self._window)
         except Exception:
             logger.debug("could not restore main window from tray", exc_info=True)
-
-    def _check_patch_from_tray(self):
-        self._updater.check_async(manual=True, force=False)
-
-    def _on_updater_notice(self, text, kind="info"):
-        if self._tray is not None:
-            self._tray.notify(text)
-
-    def _on_builds_reloaded(self):
-        """Tras sustituir champion_builds.json: descarta lo cacheado en memoria (se relee en la siguiente consulta)."""
-        self._tierlist.update(mtime=None, data=None)
-        try:
-            import mobile.lcu as _mobile_lcu
-            _mobile_lcu._builds_cache.update(data=None)
-        except Exception:
-            logger.debug("lcu builds cache not reset", exc_info=True)
 
     def _quit(self):
         """Salida real de la aplicacion (cierra tambien la bandeja)."""
@@ -426,7 +405,6 @@ class DesktopAPI:
 
     def _shutdown(self):
         self._stop.set()
-        self._updater.cancel()
         if self._tray is not None:
             self._tray.stop()
         try:
@@ -612,7 +590,6 @@ class DesktopAPI:
             "lcu_started": service is not None,
             "phase": phase,
             "protection": core._store["mode"],
-            "builds_update": self._updater.state(),
         }
 
     # ---- tracker -------------------------------------------------------------------------------------
@@ -1057,19 +1034,15 @@ class DesktopAPI:
         self._quit()
         return {"ok": True}
 
-    # ---- builds: actualizacion automatica / manual ---------------------------------------------------------
-    def update_builds_now(self):
-        """Ajustes > "Actualizar builds ahora": fuerza la actualizacion en un hilo daemon (no bloquea)."""
-        return self._updater.check_async(manual=True, force=True)
-
-    def check_builds_patch(self):
-        """Busca un parche nuevo y actualiza solo si lo hay."""
-        return self._updater.check_async(manual=True, force=False)
-
+    # ---- builds: datos locales (champion_builds.json, solo lectura) ---------------------------------------
     def get_builds_info(self):
-        path = self._builds_file()
-        patch = builds_updater.read_local_patch(path)
-        return {"ok": True, "patch": _neutral(patch), "state": self._updater.state()}
+        """Parche de los datos incluidos (champion_builds.json). La app nunca descarga ni regenera este archivo."""
+        try:
+            with open(self._builds_file(), "r", encoding="utf-8") as f:
+                patch = str(json.load(f).get("patch") or "")
+        except (OSError, ValueError, AttributeError):
+            patch = ""
+        return {"ok": True, "patch": _neutral(patch)}
 
     def open_link(self, which):
         """'discord' | 'bug' -> navegador del sistema (URL validada contra la lista permitida)."""

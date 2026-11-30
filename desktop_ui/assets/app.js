@@ -258,28 +258,6 @@
     cancel.disabled = !!s.cancelling;
     cancel.textContent = s.cancelling ? 'Cancelando…' : 'Cancelar inicio';
     document.querySelectorAll('[data-login]').forEach((b) => { b.disabled = !!s.busy || !!s.tracker_only; });
-    handleBuildsUpdate(s.builds_update);
-  }
-
-  /* Actualizacion de builds en segundo plano: aviso discreto al terminar (o al fallar si la pidió el usuario) */
-  function buildsLine(bu) {
-    if (!bu) return '';
-    if (bu.status === 'updating') return `${bu.message || 'Actualizando builds…'} ${Math.round((bu.progress || 0) * 100)}%`;
-    return bu.message || '';
-  }
-  function handleBuildsUpdate(bu) {
-    if (!bu) return;
-    if (A.buildsSeq === undefined) A.buildsSeq = bu.seq;
-    else if (bu.seq !== A.buildsSeq) {
-      A.buildsSeq = bu.seq;
-      if (bu.notify && bu.message) toast(bu.message, bu.status === 'error' ? 'err' : 'ok');
-      if (bu.status === 'done') { A.tier.rows = null; if (A.view === 'tierlist') renderTier(); }
-    }
-    const line = $('builds-status'), btn = $('builds-btn');
-    if (line) line.textContent = buildsLine(bu);
-    if (btn) btn.disabled = !!bu.running;
-    const patch = $('builds-patch');
-    if (patch && bu.patch_local) patch.textContent = 'Parche ' + bu.patch_local;
   }
 
   /* ================= navegacion ================= */
@@ -619,7 +597,7 @@
     const R = A.tier, r = await call('get_tierlist', normRole(R.role), 0);
     const body = $('tl-body');
     if (!body) return;
-    if (!r.ok) { body.replaceChildren(el('div', { class: 'empty', text: 'No hay datos de builds. Regenera champion_builds.json.' })); return; }
+    if (!r.ok) { body.replaceChildren(el('div', { class: 'empty', text: 'No hay datos de builds (champion_builds.json).' })); return; }
     R.rows = r.rows;
     R.meta = `Parche ${r.patch} · actualizado ${r.updated}`;
     loadTierMeta();
@@ -727,18 +705,8 @@
         setting('Abrir el panel ahora', null, el('button', { class: 'btn sm', text: 'Abrir', onclick: () => call('open_champ_select') }))),
 
       el('div', { class: 'card' }, el('h2', { text: 'Builds y matchups' }),
-        setting('Datos actuales', 'Al arrancar se comprueba si hay un parche nuevo y los datos se actualizan solos en segundo plano.',
-          el('span', { class: 'mono', id: 'builds-patch', text: bi.ok && bi.patch ? 'Parche ' + bi.patch : 'Sin datos' })),
-        setting('Actualizar builds ahora', 'Descarga builds y matchups del último parche. El archivo solo se sustituye cuando los datos nuevos están completos y son válidos.',
-          el('span', { class: 'row', style: 'gap:10px;align-items:center' },
-            el('span', { class: 'muted', id: 'builds-status' }),
-            el('button', { class: 'btn sm', id: 'builds-btn', text: 'Actualizar builds ahora', onclick: async () => {
-              const r = await call('update_builds_now');
-              if (r.ok && r.busy) toast('Ya hay una actualización en curso.', 'ok');
-              else if (r.ok) toast('Actualizando builds en segundo plano…', 'ok');
-              else toast('No se pudo iniciar la actualización.', 'err');
-              pollStatus();
-            } })))),
+        setting('Datos incluidos', 'Builds, runas y matchups que vienen con la aplicación (champion_builds.json). Se renuevan con cada versión de AetherClient.',
+          el('span', { class: 'mono', id: 'builds-patch', text: bi.ok && bi.patch ? 'Parche ' + bi.patch : 'Sin datos' }))),
 
       el('div', { class: 'card' }, el('h2', { text: 'Tracker (Riot API)' }),
         setting('Estado', riotHelp,
