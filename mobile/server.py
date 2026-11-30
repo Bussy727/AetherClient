@@ -21,6 +21,7 @@ import json
 import logging
 import os
 import socket
+import sys
 import threading
 import time
 from typing import Optional
@@ -108,19 +109,46 @@ class ServerHandle:
         self._thread.start()
 
     def _serve(self) -> None:
+        # Everything runs inside try/except: an exception on a daemon thread is otherwise lost (the windowed
+        # .exe has no stderr), which left the port closed with nothing in the log.
+        try:
+            self._serve_forever()
+        except SystemExit as exc:      # uvicorn calls sys.exit(1) when it cannot bind the port or load the app
+            logger.error("Fallo al iniciar el servidor móvil: uvicorn terminó con código %s "
+                         "(puerto %s ocupado o configuración inválida)", exc.code, self.port)
+        except Exception:
+            logger.exception("Fallo al iniciar el servidor móvil")
+
+    def _serve_forever(self) -> None:
+        _ensure_std_streams()          # windowed builds: sys.stdout / sys.stderr are None
         import uvicorn
-        app = build_app(self)
+        app = build_app(self)          # the app object itself, never an "module:app" import string
+        ws_impl = _pick_ws_backend()
         self._loop = asyncio.new_event_loop()
         asyncio.set_event_loop(self._loop)
-        # ws="wsproto" uses the current supported WebSocket backend; the "websockets" one is
-        # deprecated in modern uvicorn and causes spurious 403s with some client versions.
-        # log_config=None keeps the main AetherClient's log handler alive — uvicorn's default log
-        # dict reconfigures the root logger and would otherwise detach our file handler.
+        # wsproto is the preferred WebSocket backend; the "websockets" one is deprecated in modern uvicorn and
+        # causes spurious 403s with some client versions, so it is only a fallback when wsproto is not installed.
+        # log_config=None keeps the main AetherClient's log handler alive (uvicorn's default log dict would
+        # reconfigure the root logger, detach our file handler and call isatty() on a None stream).
         config = uvicorn.Config(app, host="0.0.0.0", port=self.port, log_level="warning",
-                                loop="asyncio", ws="wsproto", log_config=None)
+                                loop="asyncio", ws=ws_impl, log_config=None)
+        config.load()                  # import errors surface here, inside our try/except
         self._server = uvicorn.Server(config)
+
+        async def _announce() -> None:
+            for _ in range(100):       # up to 10 s
+                if self._server.started:
+                    logger.info("Mobile companion server listening on 0.0.0.0:%s (ws=%s)", self.port, ws_impl)
+                    return
+                await asyncio.sleep(0.1)
+            logger.warning("Mobile companion server is not listening on port %s after 10 s", self.port)
+
+        async def _run() -> None:
+            asyncio.ensure_future(_announce())
+            await self._server.serve()
+
         try:
-            self._loop.run_until_complete(self._server.serve())
+            self._loop.run_until_complete(_run())
         finally:
             pending = asyncio.all_tasks(self._loop)
             for t in pending:
@@ -137,6 +165,28 @@ class ServerHandle:
         if self._thread:
             self._thread.join(timeout=4)
             self._thread = None
+
+
+def _ensure_std_streams() -> None:
+    """PyInstaller --noconsole leaves sys.stdout / sys.stderr as None; libraries that call .isatty() or .write()
+    on them would fail. Point them at the null device (only when missing; the log goes to autologger.log)."""
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name, None) is None:
+            try:
+                setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+            except OSError:
+                pass
+
+
+def _pick_ws_backend() -> str:
+    """'wsproto' when installed (preferred), else 'websockets'; a clear error if neither is available."""
+    for name in ("wsproto", "websockets"):
+        try:
+            __import__(name)
+            return name
+        except ImportError:
+            logger.warning("WebSocket backend %r is not available in this build", name)
+    raise RuntimeError("no WebSocket backend: install wsproto (pip install wsproto) and rebuild")
 
 
 # ---------------------------------------------------------------------------

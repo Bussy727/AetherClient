@@ -13,10 +13,9 @@ import logging
 import re
 import random
 import tempfile
-from cryptography.fernet import Fernet, InvalidToken
-from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 import paths as app_paths   # rutas persistentes: todo lo mutable vive en %APPDATA%\AetherClient (nunca dentro de sys._MEIPASS)
+import securebox            # cifrado local con la libreria estandar (HMAC-SHA256 + scrypt); sin paquetes externos
 
 APP_VERSION = "1.0.0"
 START_MINIMIZED = "--minimized" in sys.argv[1:]   # arranque con Windows: la ventana nace oculta en la bandeja
@@ -37,10 +36,8 @@ DPAPI_ENTROPY = b"AutoLogger by Gasson"
 # ---------------------------------------------------------------------------
 #  Riot API key encryption (keeps the production key out of plaintext)
 # ---------------------------------------------------------------------------
-import hashlib as _hashlib
-
 _RIOT_API_SEED = b"AutoLogger by Gasson - Riot API Tracker"
-_RIOT_API_FERNET_KEY = base64.urlsafe_b64encode(_hashlib.sha256(_RIOT_API_SEED).digest())
+_RIOT_API_KEY = securebox.obfuscation_key(_RIOT_API_SEED)
 
 # No Riot API key is embedded in the program. The Tracker uses riot_proxy_url (Proxy Backend) or, as an advanced
 # option, a key the user types locally (stored obfuscated in %APPDATA%\\AetherClient\\riot_api_config.json).
@@ -48,16 +45,14 @@ _RIOT_API_FERNET_KEY = base64.urlsafe_b64encode(_hashlib.sha256(_RIOT_API_SEED).
 
 def riot_api_encrypt(plaintext_key: str) -> str:
     """Encrypt a Riot API key for storage in riot_api_config.json."""
-    f = Fernet(_RIOT_API_FERNET_KEY)
-    return f.encrypt(plaintext_key.encode("utf-8")).decode("ascii")
+    return securebox.seal_text(_RIOT_API_KEY, plaintext_key)
 
 
 def riot_api_decrypt(encrypted_key: str) -> str:
     """Decrypt a locally stored Riot API key."""
     try:
-        f = Fernet(_RIOT_API_FERNET_KEY)
-        return f.decrypt(encrypted_key.encode("ascii")).decode("utf-8")
-    except (InvalidToken, Exception):
+        return securebox.open_text(_RIOT_API_KEY, encrypted_key)   # also reads tokens written by older versions
+    except Exception:
         # If decryption fails, return empty (key may be corrupt)
         return ""
 
@@ -317,6 +312,7 @@ _LOG_PATTERNS = (
      r"\1<redacted>"),
     (re.compile(r"(?i)(\b(?:Bearer|Basic)\s+)[A-Za-z0-9._~+/=-]{8,}"), r"\1<redacted>"),
     (re.compile(r"gAAAA[A-Za-z0-9_=-]{20,}"), "<redacted-fernet>"),
+    (re.compile(r"AE1\.[A-Za-z0-9_=-]{20,}"), "<redacted-token>"),
     (re.compile(r"RGAPI-[0-9A-Fa-f-]{20,}"), "<redacted-riot-key>"),
     (re.compile(r"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])"), "<redacted-token>"),
 )
@@ -843,7 +839,7 @@ accounts = {}
 
 # ======================================================================================
 #  Protecting the saved accounts
-#    "password": encrypted with a key made from the master password (scrypt + Fernet)
+#    "password": encrypted with a key made from the master password (scrypt + HMAC-SHA256, see securebox.py)
 #    "windows" : encrypted by Windows itself (DPAPI) for the current Windows user, no password needed
 # ======================================================================================
 class _DATA_BLOB(ctypes.Structure):
@@ -896,16 +892,15 @@ def windows_protection_available():
     return sys.platform == "win32"
 
 
-_store = {"mode": None, "fernet": None, "salt": None}  # how accounts.enc is protected right now
+_store = {"mode": None, "key": None, "salt": None}  # how accounts.enc is protected right now
 
 
-def derive_fernet(master_password, salt, n, r, p):
-    # Turn the master password into an encryption key (scrypt is deliberately slow)
-    kdf = Scrypt(salt=salt, length=32, n=n, r=r, p=p)
-    key = base64.urlsafe_b64encode(kdf.derive(master_password.encode("utf-8")))
+def derive_vault_key(master_password, salt, n, r, p):
+    # Turn the master password into a 32-byte encryption key (scrypt is deliberately slow)
+    key = securebox.derive_key(master_password, salt, n, r, p)
     register_log_secret(master_password)
-    register_log_secret(key)
-    return Fernet(key)
+    register_log_secret(base64.urlsafe_b64encode(key))
+    return key
 
 
 def build_record():
@@ -914,9 +909,9 @@ def build_record():
         return {"version": 2, "mode": "windows",
                 "data": base64.b64encode(dpapi_protect(payload)).decode("ascii")}
     return {
-        "version": 2, "mode": "password", "kdf": "scrypt", **KDF_PARAMS,
+        "version": 3, "mode": "password", "kdf": "scrypt", **KDF_PARAMS,
         "salt": base64.b64encode(_store["salt"]).decode("ascii"),
-        "data": _store["fernet"].encrypt(payload).decode("ascii"),
+        "data": securebox.seal(_store["key"], payload),
     }
 
 
@@ -941,12 +936,12 @@ def encrypted_file_matches(expected):
     if record.get("mode", "password") == "windows":
         data = dpapi_unprotect(base64.b64decode(record["data"]))
     else:
-        data = _store["fernet"].decrypt(record["data"].encode("ascii"))
+        data = securebox.open_(_store["key"], record["data"])
     return json.loads(data.decode("utf-8")) == expected
 
 
 def mobile_token_crypto():
-    # mobile_tokens.json is sealed exactly like accounts.enc: Fernet (key from the master password)
+    # mobile_tokens.json is sealed exactly like accounts.enc: securebox (key from the master password)
     # or Windows DPAPI, depending on the current protection mode.
     class _TokenCrypto:
         @staticmethod
@@ -954,17 +949,17 @@ def mobile_token_crypto():
             if _store["mode"] == "windows":
                 return {"version": 2, "mode": "windows",
                         "data": base64.b64encode(dpapi_protect(raw)).decode("ascii")}
-            if _store["mode"] == "password" and _store["fernet"] is not None:
-                return {"version": 2, "mode": "password", "data": _store["fernet"].encrypt(raw).decode("ascii")}
+            if _store["mode"] == "password" and _store["key"] is not None:
+                return {"version": 3, "mode": "password", "data": securebox.seal(_store["key"], raw)}
             raise RuntimeError("the accounts protection is not unlocked yet")
 
         @staticmethod
         def unseal(record):
             if record.get("mode") == "windows":
                 return dpapi_unprotect(base64.b64decode(record["data"]))
-            if _store["fernet"] is None:
+            if _store["key"] is None:
                 raise RuntimeError("the accounts protection is not unlocked yet")
-            return _store["fernet"].decrypt(record["data"].encode("ascii"))
+            return securebox.open_(_store["key"], record["data"])
     return _TokenCrypto
 
 
@@ -997,10 +992,10 @@ def apply_protection(mode, password=None):
     token_store = _open_mobile_tokens()
     try:
         if mode == "windows":
-            _store.update(mode="windows", salt=None, fernet=None)
+            _store.update(mode="windows", salt=None, key=None)
         else:
             salt = os.urandom(16)
-            _store.update(mode="password", salt=salt, fernet=derive_fernet(password, salt, **KDF_PARAMS))
+            _store.update(mode="password", salt=salt, key=derive_vault_key(password, salt, **KDF_PARAMS))
         save_accounts()
         if not encrypted_file_matches(accounts):
             raise RuntimeError("the saved file does not match the accounts")
@@ -1040,13 +1035,20 @@ def unlock_with_password(password):
     record = read_record()
     salt = base64.b64decode(record["salt"])
     try:
-        fernet = derive_fernet(password, salt, record["n"], record["r"], record["p"])
-        data = fernet.decrypt(record["data"].encode("ascii"))
-    except InvalidToken:
+        key = derive_vault_key(password, salt, record["n"], record["r"], record["p"])
+        data = securebox.open_(key, record["data"])
+    except securebox.InvalidToken:
         return False
     accounts.clear()
     accounts.update(json.loads(data.decode("utf-8")))
-    _store.update(mode="password", salt=salt, fernet=fernet)
+    _store.update(mode="password", salt=salt, key=key)
+    if securebox.is_legacy(record["data"]):
+        # accounts.enc was written by an older build (Fernet): rewrite it once in the current format
+        try:
+            save_accounts()
+            logging.info("accounts.enc migrated to the current format")
+        except Exception:
+            logging.exception("Could not migrate accounts.enc; the old file is left untouched")
     return True
 
 
@@ -1055,7 +1057,7 @@ def unlock_with_windows():
         data = dpapi_unprotect(base64.b64decode(read_record()["data"]))
         accounts.clear()
         accounts.update(json.loads(data.decode("utf-8")))
-        _store.update(mode="windows", salt=None, fernet=None)
+        _store.update(mode="windows", salt=None, key=None)
         return True
     except Exception:
         logging.exception("Could not open the Windows-protected accounts")

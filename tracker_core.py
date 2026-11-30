@@ -539,13 +539,11 @@ class TrackerAPI:
 
     @staticmethod
     def _decrypt_api_key(encrypted: str) -> str:
-        """Decrypt an api_key_enc value using the same Fernet key as the main app."""
+        """Decrypt an api_key_enc value using the same key as the main app (securebox, standard library only)."""
         try:
-            import base64, hashlib
-            from cryptography.fernet import Fernet
+            import securebox
             seed = b"AutoLogger by Gasson - Riot API Tracker"
-            key = base64.urlsafe_b64encode(hashlib.sha256(seed).digest())
-            return Fernet(key).decrypt(encrypted.encode()).decode()
+            return securebox.open_text(securebox.obfuscation_key(seed), encrypted)
         except Exception:
             logger.warning("Could not decrypt api_key_enc")
             return ""

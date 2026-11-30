@@ -1,5 +1,5 @@
 @echo off
-REM AetherClient - empaquetado con PyInstaller (interfaz pywebview + bandeja del sistema).
+REM AetherClient - empaquetado con python -m PyInstaller (interfaz pywebview + bandeja del sistema).
 REM Genera dist\AetherClient.exe autocontenido:
 REM   * Codigo: paths.py, tray.py, autostart.py y mobile.* van
 REM     DENTRO del ejecutable como modulos (hidden-import), sin scripts .bat ni subprocesos externos.
@@ -21,7 +21,7 @@ if errorlevel 1 (
 )
 
 REM 2) Comprobacion previa de dependencias de ejecucion (falla pronto y con un mensaje claro)
-python -c "import webview, pystray, PIL, cryptography" 2>nul
+python -c "import webview, pystray, PIL, fastapi, starlette, anyio, uvicorn, h11, wsproto, qrcode, httpx" 2>nul
 if errorlevel 1 (
   echo Faltan dependencias. Ejecuta:  pip install -r requirements.txt
   exit /b 1
@@ -36,21 +36,22 @@ if errorlevel 8 (
 )
 
 REM 4) Compilacion. --exclude-module: modulos pesados que la app no usa (menos tamano y arranque algo mas rapido)
-pyinstaller --noconfirm --clean --noconsole --onefile --name AetherClient ^
+python -m PyInstaller --noconfirm --clean --noconsole --onefile --name AetherClient ^
   --icon=assets\aetherclient.ico ^
   --add-data "desktop_ui\assets;desktop_ui\assets" ^
   --add-data "%CLEAN%;assets" ^
   --add-data "champion_builds.json;." ^
   --add-data "mobile\static;mobile\static" ^
   --collect-all webview ^
-  --collect-submodules uvicorn ^
+  --collect-submodules uvicorn --collect-submodules starlette --collect-submodules fastapi ^
+  --collect-submodules anyio --collect-submodules wsproto --collect-submodules h11 ^
   --collect-submodules pystray ^
-  --hidden-import paths ^
+  --hidden-import paths --hidden-import securebox ^
   --hidden-import tray --hidden-import autostart --hidden-import pystray._win32 ^
   --hidden-import desktop_ui.bridge --hidden-import tracker_core --hidden-import lcu_service --hidden-import ai_score ^
   --hidden-import mobile.lcu --hidden-import mobile.riot_api --hidden-import mobile.pairing ^
   --hidden-import mobile.panel_launcher --hidden-import mobile.server ^
-  --exclude-module tkinter --exclude-module unittest --exclude-module pydoc ^
+  --exclude-module tkinter --exclude-module pydoc ^
   --exclude-module matplotlib --exclude-module scipy --exclude-module pandas ^
   --exclude-module notebook --exclude-module IPython ^
   aetherclient.py

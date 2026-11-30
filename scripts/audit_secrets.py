@@ -16,6 +16,7 @@ TEXT_EXT = {".py", ".js", ".mjs", ".json", ".md", ".txt", ".html", ".css", ".bat
 PATTERNS = [
     ("Riot API key", re.compile(r"RGAPI-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")),
     ("Fernet token (cifrado con semilla pública = no es secreto)", re.compile(r"gAAAAA[A-Za-z0-9_\-=]{60,}")),
+    ("Token AE1 de securebox (cifrado local)", re.compile(r"AE1\.[A-Za-z0-9_\-=]{60,}")),
     ("Private key block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
     ("Discord webhook", re.compile(r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]+")),
     ("Bearer/JWT token", re.compile(r"\bBearer\s+eyJ[A-Za-z0-9_\-]{20,}")),

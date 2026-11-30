@@ -105,18 +105,20 @@ def save_config(data_dir: str, config: dict) -> bool:
 # ---------------------------------------------------------------------------
 # Key at rest + proxy URL + client factory
 # ---------------------------------------------------------------------------
-def _fernet():
-    from cryptography.fernet import Fernet
-    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(_KEY_SEED).digest()))
+def _box_key() -> bytes:
+    import securebox            # standard library only; reads tokens written by older versions too
+    return securebox.obfuscation_key(_KEY_SEED)
 
 
 def encrypt_key(plain: str) -> str:
-    return _fernet().encrypt(plain.encode("utf-8")).decode("ascii")
+    import securebox
+    return securebox.seal_text(_box_key(), plain)
 
 
 def decrypt_key(enc: str) -> str:
     try:
-        return _fernet().decrypt(enc.encode("ascii")).decode("utf-8")
+        import securebox
+        return securebox.open_text(_box_key(), enc)
     except Exception:
         logger.warning("Could not decrypt api_key_enc")
         return ""

@@ -5,12 +5,13 @@ pygetwindow
 pillow
 opencv-python           # confidence= en pyautogui.locateOnScreen
 numpy
-cryptography
 httpx                   # mobile/riot_api.py y mobile/lcu.py
 pystray                 # icono de la bandeja del sistema (tray.py); sin el, la X cierra la app
 # Modulo movil (solo si activas enable_remote)
 fastapi
 uvicorn[standard]
+wsproto                 # WebSocket del servidor movil (mobile/server.py usa ws="wsproto")
+h11                     # HTTP de uvicorn (se instala con uvicorn; se lista para el .exe)
 qrcode[pil]
 # Empaquetado
 pyinstaller
